@@ -24,18 +24,22 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - name: Record automated daily heartbeat
+          fetch-depth: 0
+      - name: Record automated daily heartbeats
         shell: bash
         run: |
           set -euo pipefail
           today="$(date -u +%F)"
-          if [[ -f LAST_UPDATED ]] && grep -q "^$today" LAST_UPDATED; then
-            echo "Today's heartbeat already exists."
+          count="$(git log --format='%s' --grep="^chore: automated daily heartbeat $today" -- LAST_UPDATED | wc -l)"
+          if (( count >= 10 )); then
+            echo "All ten daily heartbeats are already recorded."
             exit 0
           fi
-          date -u +'%Y-%m-%dT%H:%M:%SZ' > LAST_UPDATED
           git config user.name 'atdevsmyid'
           git config user.email '124585480+atdevsmyid@users.noreply.github.com'
-          git add LAST_UPDATED
-          git commit -m "chore: automated daily heartbeat $today"
+          for (( n=count+1; n<=10; n++ )); do
+            printf '%s\nHeartbeat %02d/10\n' "$(date -u +'%Y-%m-%dT%H:%M:%SZ')" "$n" > LAST_UPDATED
+            git add LAST_UPDATED
+            git commit -m "chore: automated daily heartbeat $today ($n/10)"
+          done
           git push origin HEAD:main
