@@ -1,0 +1,41 @@
+name: Daily heartbeat
+
+on:
+  schedule:
+    - cron: '17 1 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/daily-heartbeat.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-heartbeat
+  cancel-in-progress: false
+
+jobs:
+  heartbeat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Record automated daily heartbeat
+        shell: bash
+        run: |
+          set -euo pipefail
+          today="$(date -u +%F)"
+          if [[ -f LAST_UPDATED ]] && grep -q "^$today" LAST_UPDATED; then
+            echo "Today's heartbeat already exists."
+            exit 0
+          fi
+          date -u +'%Y-%m-%dT%H:%M:%SZ' > LAST_UPDATED
+          git config user.name 'atdevsmyid'
+          git config user.email '124585480+atdevsmyid@users.noreply.github.com'
+          git add LAST_UPDATED
+          git commit -m "chore: automated daily heartbeat $today"
+          git push origin HEAD:main
