@@ -5,4 +5,4 @@ This repository records a clearly labeled automated daily heartbeat using GitHub
 - Scheduled daily at 08:17 WIB (01:17 UTC).
 - Run manually from Actions → Daily heartbeat → Run workflow.
 - `LAST_UPDATED` records the latest successful heartbeat in UTC.
-- Each UTC day produces at most one heartbeat commit. No force push or personal access token required.
+- Each UTC day produces at most ten clearly labeled heartbeat commits. Re-running the workflow only fills the remaining daily slots. No force push or personal access token required.
